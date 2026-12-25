@@ -1,0 +1,68 @@
+use io::println
+use template::render, render_empty, placeholders, missing
+
+fn check(got: string, want: string, tag: string) i32 {
+	if got != want {
+		println($"FAIL {tag}: got [{got}] want [{want}]")
+		assert(false, tag)
+	}
+	back 0
+}
+
+fn main() i32 {
+	let v: map = map_new()
+	v["name"] = "Lumina"
+	v["ver"] = "2.0.0"
+	v["user.id"] = "42"
+	v["x-y"] = "dash"
+
+	check(render("hi {name}!", v), "hi Lumina!", "basic")
+	check(render("{name} {ver} {name}", v), "Lumina 2.0.0 Lumina", "repeat")
+	check(render("{user.id}/{x-y}", v), "42/dash", "name chars")
+	check(render("plain text", v), "plain text", "plain")
+	check(render("", v), "", "empty")
+	check(render("hi {who}!", v), "hi {who}!", "unknown kept")
+	check(render_empty("hi {who}!", v), "hi !", "unknown empty")
+	check(render("{{name}}", v), "{name}", "escaped open")
+	check(render("{{ and }}", v), "{ and }", "escapes")
+	check(render("{{{name}}}", v), "{Lumina}", "triple")
+	check(render("{\"a\": 1}", v), "{\"a\": 1}", "json literal")
+	check(render("{\"a\": {ver}}", v), "{\"a\": 2.0.0}", "json with var")
+	check(render("{}", v), "{}", "empty name")
+	check(render("{name", v), "{name", "unclosed")
+	check(render("{na me}", v), "{na me}", "space in name")
+	check(render("a } b", v), "a } b", "single close")
+	check(render("{{{{", v), "{{", "four braces")
+	check(render("{name}{ver}", v), "Lumina2.0.0", "adjacent")
+	check(render("100% {ver} done", v), "100% 2.0.0 done", "percent")
+	check(render("中文 {name} 结束", v), "中文 Lumina 结束", "unicode")
+	v["empty"] = ""
+	check(render("a{empty}b", v), "ab", "empty value")
+	check(render_empty("a{empty}{nope}b", v), "ab", "empty value 2")
+
+	let keys: []string = placeholders("a {x} b {y} {x} {{z}} {\"json\": 1}")
+	assert(len(keys) == 2, "placeholders len")
+	check(keys[0], "x", "placeholder 0")
+	check(keys[1], "y", "placeholder 1")
+	assert(not contains_s(keys, "z"), "escaped not placeholder")
+
+	let v2: map = map_new()
+	v2["x"] = "1"
+	let miss: []string = missing("a {x} b {y} {x} {z}", v2)
+	assert(len(miss) == 2, "missing len")
+	check(miss[0], "y", "missing 0")
+	check(miss[1], "z", "missing 1")
+	assert(len(missing("a {x}", v2)) == 0, "missing none")
+
+	println("template ok")
+	back 0
+}
+
+fn contains_s(a: []string, v: string) bool {
+	for x in a {
+		if x == v {
+			back true
+		}
+	}
+	back false
+}

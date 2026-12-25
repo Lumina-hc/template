@@ -1,0 +1,12 @@
+[package]
+name = "template"
+version = "0.1.0"
+description = "Tiny brace template renderer for LuminaLang: {key} placeholders backed by a map, with {{ and }} escapes."
+license = "Apache-2.0"
+authors = ["Lumina-hc"]
+tags = ["template", "string", "render", "format"]
+
+[lib]
+modules = ["template"]
+
+[dependencies]
