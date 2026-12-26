@@ -12,12 +12,12 @@ fn check(got: string, want: string, tag: string) i32 {
 fn main() i32 {
 	let v: map = map_new()
 	v["name"] = "Lumina"
-	v["ver"] = "2.0.0"
+	v["ver"] = "1.4.0"
 	v["user.id"] = "42"
 	v["x-y"] = "dash"
 
 	check(render("hi {name}!", v), "hi Lumina!", "basic")
-	check(render("{name} {ver} {name}", v), "Lumina 2.0.0 Lumina", "repeat")
+	check(render("{name} {ver} {name}", v), "Lumina 1.4.0 Lumina", "repeat")
 	check(render("{user.id}/{x-y}", v), "42/dash", "name chars")
 	check(render("plain text", v), "plain text", "plain")
 	check(render("", v), "", "empty")
@@ -27,14 +27,14 @@ fn main() i32 {
 	check(render("{{ and }}", v), "{ and }", "escapes")
 	check(render("{{{name}}}", v), "{Lumina}", "triple")
 	check(render("{\"a\": 1}", v), "{\"a\": 1}", "json literal")
-	check(render("{\"a\": {ver}}", v), "{\"a\": 2.0.0}", "json with var")
+	check(render("{\"a\": {ver}}", v), "{\"a\": 1.4.0}", "json with var")
 	check(render("{}", v), "{}", "empty name")
 	check(render("{name", v), "{name", "unclosed")
 	check(render("{na me}", v), "{na me}", "space in name")
 	check(render("a } b", v), "a } b", "single close")
 	check(render("{{{{", v), "{{", "four braces")
-	check(render("{name}{ver}", v), "Lumina2.0.0", "adjacent")
-	check(render("100% {ver} done", v), "100% 2.0.0 done", "percent")
+	check(render("{name}{ver}", v), "Lumina1.4.0", "adjacent")
+	check(render("100% {ver} done", v), "100% 1.4.0 done", "percent")
 	check(render("中文 {name} 结束", v), "中文 Lumina 结束", "unicode")
 	v["empty"] = ""
 	check(render("a{empty}b", v), "ab", "empty value")

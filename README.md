@@ -18,7 +18,7 @@ use template::render, placeholders, missing
 fn main() i32 {
     let vars: map = map_new()
     vars["name"] = "Lumina"
-    vars["ver"] = "2.0.0"
+    vars["ver"] = "1.4.0"
     println(render("hello {name} v{ver}", vars))
     println(render("{{name}} stays literal, {name} does not", vars))
     let keys: []string = placeholders("a {x} b {y} {x}")
@@ -29,7 +29,7 @@ fn main() i32 {
 ```
 
 ```
-hello Lumina v2.0.0
+hello Lumina v1.4.0
 {name} stays literal, Lumina does not
 x
 y
